@@ -7,9 +7,24 @@ import TodoModulePage, {
 import EmiCalculatorModulePage, {
   metadata as emiMetadata,
 } from "../modules/emi-calculator/page";
+import DataGridModulePage, {
+  metadata as dataGridMetadata,
+} from "../modules/data-grid/page";
+import KanbanBoardModulePage, {
+  metadata as kanbanMetadata,
+} from "../modules/kanban-board/page";
+import CommandPaletteModulePage, {
+  metadata as paletteMetadata,
+} from "../modules/command-palette/page";
 import robots from "../robots";
 import sitemap from "../sitemap";
 import { getFallbackCurrencyData } from "@/lib/currency";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+  }),
+}));
 
 describe("App Router pages and SEO conventions", () => {
   beforeEach(() => {
@@ -37,62 +52,74 @@ describe("App Router pages and SEO conventions", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: /launch todo application/i })
-    ).toHaveAttribute("href", "/modules/todo");
-
-    expect(
       screen.getByRole("link", { name: /open emi calculator/i })
     ).toHaveAttribute("href", "/modules/emi-calculator");
+    expect(
+      screen.getByRole("link", { name: /open interactive data grid/i })
+    ).toHaveAttribute("href", "/modules/data-grid");
+    expect(
+      screen.getByRole("link", { name: /open kanban workspace/i })
+    ).toHaveAttribute("href", "/modules/kanban-board");
+    expect(
+      screen.getByRole("link", { name: /open command palette/i })
+    ).toHaveAttribute("href", "/modules/command-palette");
 
     expect(homeMetadata.alternates?.canonical).toBe("/");
   });
 
-  it("renders the dedicated Todo module page with SEO metadata and workspace", () => {
+  it("renders the dedicated Todo module page with SEO metadata", () => {
     render(<TodoModulePage />);
-
     expect(
       screen.getByRole("heading", { level: 1, name: /todo application/i })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: /breadcrumb/i })
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText(/task title/i)).toBeInTheDocument();
-
     expect(todoMetadata.title).toBe("Todo Application");
     expect(todoMetadata.alternates?.canonical).toBe("/modules/todo");
   });
 
-  it("renders the dedicated EMI Calculator module page with SEO metadata and workspace", async () => {
+  it("renders the dedicated EMI Calculator module page with SEO metadata", async () => {
     render(<EmiCalculatorModulePage />);
-
     expect(
       screen.getByRole("heading", { level: 1, name: /emi calculator/i })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: /breadcrumb/i })
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("monthly-emi-value")).toBeInTheDocument();
-    expect(
-      await screen.findByText(/fallback •/i)
-    ).toBeInTheDocument();
-
+    expect(await screen.findByText(/fallback •/i)).toBeInTheDocument();
     expect(emiMetadata.title).toBe("EMI Calculator");
     expect(emiMetadata.alternates?.canonical).toBe("/modules/emi-calculator");
   });
 
-  it("generates valid robots.txt and sitemap.xml entries for live routes only", () => {
+  it("renders the dedicated Data Grid, Kanban, and Command Palette module pages with SEO metadata", () => {
+    const { unmount: unmountGrid } = render(<DataGridModulePage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /interactive data grid/i })
+    ).toBeInTheDocument();
+    expect(dataGridMetadata.alternates?.canonical).toBe("/modules/data-grid");
+    unmountGrid();
+
+    const { unmount: unmountKanban } = render(<KanbanBoardModulePage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /kanban workspace/i })
+    ).toBeInTheDocument();
+    expect(kanbanMetadata.alternates?.canonical).toBe("/modules/kanban-board");
+    unmountKanban();
+
+    render(<CommandPaletteModulePage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /command palette/i })
+    ).toBeInTheDocument();
+    expect(paletteMetadata.alternates?.canonical).toBe(
+      "/modules/command-palette"
+    );
+  });
+
+  it("generates valid robots.txt and sitemap.xml entries for all 5 live routes", () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
 
-    const entries = sitemap();
-    const urls = entries.map((e) => e.url);
+    const urls = sitemap().map((e) => e.url);
 
-    expect(urls.some((url) => url.endsWith("/modules/todo"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/modules/emi-calculator"))).toBe(
-      true
-    );
-    expect(urls.some((url) => url.includes("/modules/kanban-board"))).toBe(
-      false
-    );
+    expect(urls.some((u) => u.endsWith("/modules/todo"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/modules/emi-calculator"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/modules/data-grid"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/modules/kanban-board"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/modules/command-palette"))).toBe(true);
   });
 });

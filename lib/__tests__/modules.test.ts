@@ -14,7 +14,7 @@ describe("Module registry (lib/modules)", () => {
     const modules = getAllModules();
     const slugs = modules.map((m) => m.slug);
 
-    expect(modules.length).toBeGreaterThan(0);
+    expect(modules.length).toBeGreaterThanOrEqual(5);
     expect(new Set(slugs).size).toBe(slugs.length);
 
     for (const mod of modules) {
@@ -25,37 +25,54 @@ describe("Module registry (lib/modules)", () => {
     }
   });
 
-  it("partitions live and upcoming modules accurately", () => {
+  it("partitions live and upcoming modules accurately with all 5 core modules live", () => {
     const live = getLiveModules();
     const upcoming = getUpcomingModules();
+    const liveSlugs = live.map((m) => m.slug);
 
-    expect(live.some((m) => m.slug === "todo")).toBe(true);
-    expect(live.some((m) => m.slug === "emi-calculator")).toBe(true);
+    expect(liveSlugs).toEqual(
+      expect.arrayContaining([
+        "todo",
+        "emi-calculator",
+        "data-grid",
+        "kanban-board",
+        "command-palette",
+      ])
+    );
     expect(live.length + upcoming.length).toBe(UI_MODULES.length);
   });
 
   it("retrieves modules by slug and returns undefined for unknown slugs", () => {
-    const todo = getModuleBySlug("todo");
-    expect(todo?.name).toBe("Todo Application");
-    const emi = getModuleBySlug("emi-calculator");
-    expect(emi?.name).toBe("EMI Calculator");
+    expect(getModuleBySlug("todo")?.name).toBe("Todo Application");
+    expect(getModuleBySlug("emi-calculator")?.name).toBe("EMI Calculator");
+    expect(getModuleBySlug("data-grid")?.name).toBe("Interactive Data Grid");
+    expect(getModuleBySlug("kanban-board")?.name).toBe("Kanban Workspace");
+    expect(getModuleBySlug("command-palette")?.name).toBe("Command Palette");
     expect(getModuleBySlug("non-existent-module")).toBeUndefined();
   });
 
   it("returns deduplicated module categories", () => {
     const categories = getModuleCategories();
-    expect(categories).toContain("Productivity");
+    expect(categories).toEqual(
+      expect.arrayContaining([
+        "Productivity",
+        "Finance",
+        "Data Visualization",
+        "Workflow",
+        "Utilities",
+      ])
+    );
     expect(new Set(categories).size).toBe(categories.length);
   });
 
   it("builds complete SEO metadata for registered modules", () => {
-    const meta = buildModuleMetadata("todo");
+    const meta = buildModuleMetadata("data-grid");
 
-    expect(meta.title).toBe("Todo Application");
-    expect(meta.description).toContain("Todo Application");
-    expect(meta.alternates?.canonical).toBe("/modules/todo");
-    expect(meta.openGraph?.title).toContain("Todo Application");
-    expect(meta.twitter?.title).toContain("Todo Application");
+    expect(meta.title).toBe("Interactive Data Grid");
+    expect(meta.description).toContain("Data Grid");
+    expect(meta.alternates?.canonical).toBe("/modules/data-grid");
+    expect(meta.openGraph?.title).toContain("Interactive Data Grid");
+    expect(meta.twitter?.title).toContain("Interactive Data Grid");
   });
 
   it("returns fallback metadata for unknown slugs", () => {

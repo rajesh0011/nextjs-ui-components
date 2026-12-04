@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers, Sparkles } from "lucide-react";
+import { Layers } from "lucide-react";
+import { GlobalCommandPalette } from "@/components/modules/command-palette/GlobalCommandPalette";
 import { getLiveModules } from "@/lib/modules";
 import { SITE_CONFIG } from "@/lib/site";
+
+const SHORT_LABELS: Record<string, string> = {
+  todo: "Todo",
+  "emi-calculator": "EMI",
+  "data-grid": "Data Grid",
+  "kanban-board": "Kanban",
+  "command-palette": "⌘K Palette",
+};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -12,10 +21,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-90"
+          className="group flex shrink-0 items-center gap-2.5 text-foreground transition-opacity hover:opacity-90"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm shadow-indigo-500/25">
             <Layers className="h-4.5 w-4.5" aria-hidden="true" />
@@ -30,17 +39,20 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               pathname === "/"
                 ? "bg-accent/10 text-accent"
                 : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
             }`}
           >
-            All Modules
+            Hub
           </Link>
 
           {liveModules.map((mod) => {
@@ -50,22 +62,21 @@ export function Navbar() {
                 key={mod.slug}
                 href={mod.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   isActive
                     ? "bg-accent/10 text-accent"
                     : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                 }`}
               >
-                {mod.name.replace(" Application", "")}
+                {SHORT_LABELS[mod.slug] ?? mod.name}
               </Link>
             );
           })}
-
-          <span className="hidden items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-300 md:inline-flex">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            {liveModules.length} Live
-          </span>
         </nav>
+
+        <div className="flex items-center gap-2">
+          <GlobalCommandPalette />
+        </div>
       </div>
     </header>
   );
