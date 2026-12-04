@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Layers } from "lucide-react";
 import { GlobalCommandPalette } from "@/components/modules/command-palette/GlobalCommandPalette";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { getLiveModules } from "@/lib/modules";
 import { SITE_CONFIG } from "@/lib/site";
 
@@ -12,7 +13,9 @@ const SHORT_LABELS: Record<string, string> = {
   "emi-calculator": "EMI",
   "data-grid": "Data Grid",
   "kanban-board": "Kanban",
-  "command-palette": "⌘K Palette",
+  "command-palette": "⌘K",
+  "form-builder": "Forms",
+  "json-inspector": "JSON Lab",
 };
 
 export function Navbar() {
@@ -41,7 +44,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 xl:flex"
         >
           <Link
             href="/"
@@ -76,6 +79,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <GlobalCommandPalette />
+          <ThemeToggle />
         </div>
       </div>
     </header>

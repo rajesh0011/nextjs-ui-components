@@ -1,4 +1,12 @@
-import { Calculator, CheckSquare, Command, Kanban, Table2 } from "lucide-react";
+import {
+  Braces,
+  Calculator,
+  CheckSquare,
+  ClipboardPen,
+  Command,
+  Kanban,
+  Table2,
+} from "lucide-react";
 import type { ModuleIconName } from "@/lib/modules";
 
 interface ModuleIconProps {
@@ -18,5 +26,9 @@ export function ModuleIcon({ name, className = "h-5 w-5" }: ModuleIconProps) {
       return <Table2 className={className} aria-hidden="true" />;
     case "command":
       return <Command className={className} aria-hidden="true" />;
+    case "clipboard-pen":
+      return <ClipboardPen className={className} aria-hidden="true" />;
+    case "braces":
+      return <Braces className={className} aria-hidden="true" />;
   }
 }

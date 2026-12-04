@@ -10,11 +10,11 @@ import {
 } from "../modules";
 
 describe("Module registry (lib/modules)", () => {
-  it("registers unique slugs and valid module routes", () => {
+  it("registers unique slugs and valid module routes for all 7 modules", () => {
     const modules = getAllModules();
     const slugs = modules.map((m) => m.slug);
 
-    expect(modules.length).toBeGreaterThanOrEqual(5);
+    expect(modules.length).toBeGreaterThanOrEqual(7);
     expect(new Set(slugs).size).toBe(slugs.length);
 
     for (const mod of modules) {
@@ -25,7 +25,7 @@ describe("Module registry (lib/modules)", () => {
     }
   });
 
-  it("partitions live and upcoming modules accurately with all 5 core modules live", () => {
+  it("partitions live and upcoming modules accurately with all 7 core modules live", () => {
     const live = getLiveModules();
     const upcoming = getUpcomingModules();
     const liveSlugs = live.map((m) => m.slug);
@@ -37,6 +37,8 @@ describe("Module registry (lib/modules)", () => {
         "data-grid",
         "kanban-board",
         "command-palette",
+        "form-builder",
+        "json-inspector",
       ])
     );
     expect(live.length + upcoming.length).toBe(UI_MODULES.length);
@@ -48,6 +50,8 @@ describe("Module registry (lib/modules)", () => {
     expect(getModuleBySlug("data-grid")?.name).toBe("Interactive Data Grid");
     expect(getModuleBySlug("kanban-board")?.name).toBe("Kanban Workspace");
     expect(getModuleBySlug("command-palette")?.name).toBe("Command Palette");
+    expect(getModuleBySlug("form-builder")?.name).toBe("Form Builder & Wizard");
+    expect(getModuleBySlug("json-inspector")?.name).toBe("API & JSON Studio");
     expect(getModuleBySlug("non-existent-module")).toBeUndefined();
   });
 
@@ -59,6 +63,7 @@ describe("Module registry (lib/modules)", () => {
         "Finance",
         "Data Visualization",
         "Workflow",
+        "Developer Tools",
         "Utilities",
       ])
     );
@@ -66,13 +71,13 @@ describe("Module registry (lib/modules)", () => {
   });
 
   it("builds complete SEO metadata for registered modules", () => {
-    const meta = buildModuleMetadata("data-grid");
+    const meta = buildModuleMetadata("form-builder");
 
-    expect(meta.title).toBe("Interactive Data Grid");
-    expect(meta.description).toContain("Data Grid");
-    expect(meta.alternates?.canonical).toBe("/modules/data-grid");
-    expect(meta.openGraph?.title).toContain("Interactive Data Grid");
-    expect(meta.twitter?.title).toContain("Interactive Data Grid");
+    expect(meta.title).toBe("Form Builder & Wizard");
+    expect(meta.description).toContain("Form Builder");
+    expect(meta.alternates?.canonical).toBe("/modules/form-builder");
+    expect(meta.openGraph?.title).toContain("Form Builder & Wizard");
+    expect(meta.twitter?.title).toContain("Form Builder & Wizard");
   });
 
   it("returns fallback metadata for unknown slugs", () => {

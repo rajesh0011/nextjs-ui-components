@@ -8,6 +8,7 @@ export type ModuleCategory =
   | "Finance"
   | "Data Visualization"
   | "Workflow"
+  | "Developer Tools"
   | "Utilities";
 
 export type ModuleIconName =
@@ -15,7 +16,9 @@ export type ModuleIconName =
   | "calculator"
   | "kanban"
   | "table"
-  | "command";
+  | "command"
+  | "clipboard-pen"
+  | "braces";
 
 export interface UIModule {
   slug: string;
@@ -201,6 +204,70 @@ export const UI_MODULES: readonly UIModule[] = [
       badge: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
       ring: "group-hover:border-purple-500/40",
       gradient: "from-purple-500/15 via-fuchsia-500/10 to-transparent",
+    },
+  },
+  {
+    slug: "form-builder",
+    name: "Form Builder & Wizard",
+    shortDescription:
+      "Multi-step dynamic form studio with conditional show/hide rules, per-step validation, field reordering, draft persistence, and live JSON Schema export.",
+    description:
+      "A visual Multi-Step Dynamic Form Builder & Onboarding Wizard supporting conditional field branching, step-by-step validation, field reordering, auto-saved draft recovery, and live Draft-07 JSON Schema generation.",
+    category: "Workflow",
+    status: "live",
+    complexity: "Advanced",
+    href: "/modules/form-builder",
+    icon: "clipboard-pen",
+    updatedAt: "2026-12-05",
+    features: [
+      "Interactive multi-step wizard with per-step validation",
+      "Conditional show/hide logic rules between form fields",
+      "Visual schema builder to add, edit, and reorder fields",
+      "Auto-saved drafts & live Draft-07 JSON Schema export",
+    ],
+    keywords: [
+      "Dynamic form builder React",
+      "Multi-step wizard Next.js",
+      "Conditional form logic",
+      "JSON Schema generator",
+      "Accessible form validation",
+    ],
+    accent: {
+      badge: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+      ring: "group-hover:border-rose-500/40",
+      gradient: "from-rose-500/15 via-pink-500/10 to-transparent",
+    },
+  },
+  {
+    slug: "json-inspector",
+    name: "API & JSON Studio",
+    shortDescription:
+      "Developer workbench with JSON formatter, collapsible tree viewer, deep structural JSON diff, live API tester, and cURL generator.",
+    description:
+      "A developer-grade API & JSON Inspector combining a syntax-aware JSON formatter, interactive collapsible JSON tree with JSONPath copy, deep side-by-side structural JSON diff viewer, live HTTP API tester, and automatic cURL command generator.",
+    category: "Developer Tools",
+    status: "live",
+    complexity: "Advanced",
+    href: "/modules/json-inspector",
+    icon: "braces",
+    updatedAt: "2026-12-05",
+    features: [
+      "JSON formatter, minifier, key sorter & exact syntax error locator",
+      "Interactive collapsible JSON tree with one-click JSONPath copy",
+      "Deep structural JSON diff (added, removed, changed paths)",
+      "Live API tester with latency metrics & cURL command generator",
+    ],
+    keywords: [
+      "JSON formatter React",
+      "JSON diff viewer Next.js",
+      "Collapsible JSON tree",
+      "API tester cURL generator",
+      "Developer tools UI",
+    ],
+    accent: {
+      badge: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
+      ring: "group-hover:border-sky-500/40",
+      gradient: "from-sky-500/15 via-cyan-500/10 to-transparent",
     },
   },
 ];

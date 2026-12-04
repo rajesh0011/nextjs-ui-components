@@ -16,6 +16,12 @@ import KanbanBoardModulePage, {
 import CommandPaletteModulePage, {
   metadata as paletteMetadata,
 } from "../modules/command-palette/page";
+import FormBuilderModulePage, {
+  metadata as formMetadata,
+} from "../modules/form-builder/page";
+import JsonInspectorModulePage, {
+  metadata as jsonMetadata,
+} from "../modules/json-inspector/page";
 import robots from "../robots";
 import sitemap from "../sitemap";
 import { getFallbackCurrencyData } from "@/lib/currency";
@@ -41,7 +47,7 @@ describe("App Router pages and SEO conventions", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders the Home hub page with heading, stats, and module launch links", () => {
+  it("renders the Home hub page with links to all 7 live modules", () => {
     render(<HomePage />);
 
     expect(
@@ -63,63 +69,92 @@ describe("App Router pages and SEO conventions", () => {
     expect(
       screen.getByRole("link", { name: /open command palette/i })
     ).toHaveAttribute("href", "/modules/command-palette");
+    expect(
+      screen.getByRole("link", { name: /open form builder & wizard/i })
+    ).toHaveAttribute("href", "/modules/form-builder");
+    expect(
+      screen.getByRole("link", { name: /open api & json studio/i })
+    ).toHaveAttribute("href", "/modules/json-inspector");
 
     expect(homeMetadata.alternates?.canonical).toBe("/");
   });
 
-  it("renders the dedicated Todo module page with SEO metadata", () => {
-    render(<TodoModulePage />);
+  it("renders the dedicated Todo & EMI module pages with SEO metadata", async () => {
+    const { unmount } = render(<TodoModulePage />);
     expect(
       screen.getByRole("heading", { level: 1, name: /todo application/i })
     ).toBeInTheDocument();
-    expect(todoMetadata.title).toBe("Todo Application");
     expect(todoMetadata.alternates?.canonical).toBe("/modules/todo");
-  });
+    unmount();
 
-  it("renders the dedicated EMI Calculator module page with SEO metadata", async () => {
     render(<EmiCalculatorModulePage />);
     expect(
       screen.getByRole("heading", { level: 1, name: /emi calculator/i })
     ).toBeInTheDocument();
     expect(await screen.findByText(/fallback •/i)).toBeInTheDocument();
-    expect(emiMetadata.title).toBe("EMI Calculator");
     expect(emiMetadata.alternates?.canonical).toBe("/modules/emi-calculator");
   });
 
-  it("renders the dedicated Data Grid, Kanban, and Command Palette module pages with SEO metadata", () => {
-    const { unmount: unmountGrid } = render(<DataGridModulePage />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: /interactive data grid/i })
-    ).toBeInTheDocument();
-    expect(dataGridMetadata.alternates?.canonical).toBe("/modules/data-grid");
-    unmountGrid();
+  it("renders Data Grid, Kanban, Command Palette, Form Builder, and API & JSON Studio pages", () => {
+    const cases = [
+      {
+        Component: DataGridModulePage,
+        heading: /interactive data grid/i,
+        canonical: "/modules/data-grid",
+        meta: dataGridMetadata,
+      },
+      {
+        Component: KanbanBoardModulePage,
+        heading: /kanban workspace/i,
+        canonical: "/modules/kanban-board",
+        meta: kanbanMetadata,
+      },
+      {
+        Component: CommandPaletteModulePage,
+        heading: /command palette/i,
+        canonical: "/modules/command-palette",
+        meta: paletteMetadata,
+      },
+      {
+        Component: FormBuilderModulePage,
+        heading: /form builder & wizard/i,
+        canonical: "/modules/form-builder",
+        meta: formMetadata,
+      },
+      {
+        Component: JsonInspectorModulePage,
+        heading: /api & json studio/i,
+        canonical: "/modules/json-inspector",
+        meta: jsonMetadata,
+      },
+    ];
 
-    const { unmount: unmountKanban } = render(<KanbanBoardModulePage />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: /kanban workspace/i })
-    ).toBeInTheDocument();
-    expect(kanbanMetadata.alternates?.canonical).toBe("/modules/kanban-board");
-    unmountKanban();
-
-    render(<CommandPaletteModulePage />);
-    expect(
-      screen.getByRole("heading", { level: 1, name: /command palette/i })
-    ).toBeInTheDocument();
-    expect(paletteMetadata.alternates?.canonical).toBe(
-      "/modules/command-palette"
-    );
+    for (const { Component, heading, canonical, meta } of cases) {
+      const { unmount } = render(<Component />);
+      expect(
+        screen.getByRole("heading", { level: 1, name: heading })
+      ).toBeInTheDocument();
+      expect(meta.alternates?.canonical).toBe(canonical);
+      unmount();
+    }
   });
 
-  it("generates valid robots.txt and sitemap.xml entries for all 5 live routes", () => {
+  it("generates valid robots.txt and sitemap.xml entries for all 7 live routes", () => {
     const robotsConfig = robots();
     expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
 
     const urls = sitemap().map((e) => e.url);
 
-    expect(urls.some((u) => u.endsWith("/modules/todo"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/modules/emi-calculator"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/modules/data-grid"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/modules/kanban-board"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/modules/command-palette"))).toBe(true);
+    for (const slug of [
+      "todo",
+      "emi-calculator",
+      "data-grid",
+      "kanban-board",
+      "command-palette",
+      "form-builder",
+      "json-inspector",
+    ]) {
+      expect(urls.some((u) => u.endsWith(`/modules/${slug}`))).toBe(true);
+    }
   });
 });

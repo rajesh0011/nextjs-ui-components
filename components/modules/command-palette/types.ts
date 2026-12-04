@@ -12,7 +12,14 @@ export interface CommandItem {
   keywords: string[];
   shortcut?: string[];
   href?: string;
-  actionType: "navigate" | "copy-url" | "scroll-top" | "open-sitemap" | "demo";
+  themeTarget?: "light" | "dark" | "system";
+  actionType:
+    | "navigate"
+    | "copy-url"
+    | "scroll-top"
+    | "open-sitemap"
+    | "set-theme"
+    | "demo";
 }
 
 export interface FuzzyMatchResult {

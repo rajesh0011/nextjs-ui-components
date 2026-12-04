@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { SET_THEME_EVENT } from "@/components/theme/ThemeProvider";
 import { CommandPalettePanel } from "./CommandPalettePanel";
 import {
   RECENT_COMMANDS_STORAGE_KEY,
@@ -95,6 +96,11 @@ export function GlobalCommandPalette() {
           void navigator.clipboard.writeText(window.location.href);
         }
         setToast("Copied current page URL to clipboard");
+      } else if (command.actionType === "set-theme" && command.themeTarget) {
+        window.dispatchEvent(
+          new CustomEvent(SET_THEME_EVENT, { detail: command.themeTarget })
+        );
+        setToast(`Switched theme to ${command.themeTarget}`);
       } else if (command.actionType === "scroll-top") {
         window.scrollTo({ top: 0, behavior: "smooth" });
         setToast("Scrolled to top");
